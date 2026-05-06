@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "GPS Tracker",
+    "slug": "gpstracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": [
+      "android"
+    ],
+    "android": {
+      "package": "com.gpstracker.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "./plugins/withFixBuildGradle",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "gradleVersion": "8.10.2"
+          }
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Додаток використовує GPS для відстеження місцезнаходження.",
+          "locationAlwaysPermission": "Додаток використовує GPS у фоновому режимі.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9c43ce28-e3ca-45a5-91a6-b0d8c8e272ed"
+      }
+    }
+  }
+}
