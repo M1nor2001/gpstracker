@@ -156,27 +156,6 @@ async function getMileageStats(deviceId) {
   return { today: todayKm, week: weekKm, month: monthKm };
 }
 
-// ─── Watchdog Notification ────────────────────────────────────────
-const WATCHDOG_ID = 'gps-watchdog';
-
-async function scheduleWatchdog(intervalMs) {
-  await Notifications.cancelScheduledNotificationAsync(WATCHDOG_ID).catch(() => {});
-  const seconds = Math.max(Math.round((intervalMs * 3) / 1000), 60);
-  await Notifications.scheduleNotificationAsync({
-    identifier: WATCHDOG_ID,
-    content: {
-      title: '⚠ GPS Tracker зупинено',
-      body: 'Трекінг не надсилає дані. Перевірте додаток.',
-      sound: true,
-    },
-    trigger: { seconds },
-  }).catch(() => {});
-}
-
-async function cancelWatchdog() {
-  await Notifications.cancelScheduledNotificationAsync(WATCHDOG_ID).catch(() => {});
-}
-
 // ─── GPS Quality ──────────────────────────────────────────────────
 function gpsQuality(accuracy) {
   if (accuracy == null) return { color: '#3a5a6a', label: 'GPS' };
@@ -491,7 +470,6 @@ export default function App() {
         sentRef.current++;
         setSentCount(sentRef.current);
         addLog(`✓ ${deviceId} → ${result.status}`, true);
-        scheduleWatchdog(intervalRef.current);
       } else {
         errRef.current++;
         setErrorCount(errRef.current);
@@ -595,7 +573,6 @@ export default function App() {
     if (await TaskManager.isTaskRegisteredAsync(LOCATION_TASK)) {
       await Location.stopLocationUpdatesAsync(LOCATION_TASK);
     }
-    cancelWatchdog();
     deactivateKeepAwake();
     setTracking(false); setStartTs(null);
     addLog('⏹ Трекінг зупинено', false);

@@ -258,19 +258,15 @@
         <ul class="nav flex-column">
           <li><a class="nav-link active" href="#intro"><i class="bi bi-info-circle"></i> 1. Вступ</a></li>
           <li><a class="nav-link" href="#install"><i class="bi bi-download"></i> 2. Встановлення</a></li>
-          <li><a class="nav-link" href="#first-launch"><i class="bi bi-play-circle"></i> 3. Перший запуск</a></li>
-          <li><a class="nav-link" href="#main-screen"><i class="bi bi-grid"></i> 4. Головний екран</a></li>
-          <li><a class="nav-link" href="#car-number"><i class="bi bi-car-front"></i> 5. Номер авто</a></li>
-          <li><a class="nav-link" href="#interval"><i class="bi bi-stopwatch"></i> 6. Інтервал</a></li>
-          <li><a class="nav-link" href="#tracking"><i class="bi bi-broadcast"></i> 7. Трекінг</a></li>
-          <li><a class="nav-link" href="#trip-stats"><i class="bi bi-speedometer2"></i> 8. Статистика поїздки</a></li>
-          <li><a class="nav-link" href="#map"><i class="bi bi-map"></i> 9. Карта</a></li>
-          <li><a class="nav-link" href="#mileage"><i class="bi bi-bar-chart"></i> 10. Кілометраж</a></li>
-          <li><a class="nav-link" href="#settings"><i class="bi bi-gear"></i> 11. Налаштування</a></li>
-          <li><a class="nav-link" href="#pin"><i class="bi bi-shield-lock"></i> 12. PIN-код</a></li>
-          <li><a class="nav-link" href="#offline"><i class="bi bi-wifi-off"></i> 13. Офлайн-режим</a></li>
-          <li><a class="nav-link" href="#notifications"><i class="bi bi-bell"></i> 14. Push-сповіщення</a></li>
-          <li><a class="nav-link" href="#troubleshoot"><i class="bi bi-tools"></i> 15. Вирішення проблем</a></li>
+          <li><a class="nav-link" href="#main-screen"><i class="bi bi-grid"></i> 3. Головний екран</a></li>
+          <li><a class="nav-link" href="#car-number"><i class="bi bi-car-front"></i> 4. Номер авто</a></li>
+          <li><a class="nav-link" href="#interval"><i class="bi bi-stopwatch"></i> 5. Інтервал</a></li>
+          <li><a class="nav-link" href="#tracking"><i class="bi bi-broadcast"></i> 6. Трекінг</a></li>
+          <li><a class="nav-link" href="#trip-stats"><i class="bi bi-speedometer2"></i> 7. Статистика поїздки</a></li>
+          <li><a class="nav-link" href="#map"><i class="bi bi-map"></i> 8. Карта</a></li>
+          <li><a class="nav-link" href="#mileage"><i class="bi bi-bar-chart"></i> 9. Кілометраж</a></li>
+          <li><a class="nav-link" href="#offline"><i class="bi bi-wifi-off"></i> 10. Офлайн-режим</a></li>
+          <li><a class="nav-link" href="#troubleshoot"><i class="bi bi-tools"></i> 11. Вирішення проблем</a></li>
         </ul>
       </nav>
     </div>
@@ -296,7 +292,6 @@
             <li>Відображає маршрут на інтерактивній карті (Leaflet)</li>
             <li>Зберігає точки в чергу при відсутності інтернету та надсилає їх автоматично</li>
             <li>Запам'ятовує раніше введені номери авто і підказує їх при введенні</li>
-            <li>Захищає налаштування PIN-кодом</li>
             <li>Утримує екран активним під час трекінгу</li>
           </ul>
         </div>
@@ -354,57 +349,11 @@
         <p>Для оновлення просто встановіть нову версію APK поверх старої — всі ваші налаштування та статистика збережуться.</p>
       </section>
 
-      <!-- 3. ПЕРШИЙ ЗАПУСК -->
-      <section id="first-launch" class="content-section">
-        <div class="section-title">
-          <div class="icon-square" style="background:#0891b2;"><i class="bi bi-play-circle-fill"></i></div>
-          <h2>3. Перший запуск та налаштування</h2>
-        </div>
-        <p>Після першого запуску потрібно налаштувати <strong>URL сервера</strong> — адресу, куди додаток надсилатиме координати.</p>
-
-        <h4 class="fw-bold mt-4">Налаштування URL</h4>
-        <ul class="steps-list">
-          <li>Відкрийте додаток. Внизу головного екрану знайдіть іконку <i class="bi bi-gear-fill"></i> (шестерня) — це кнопка <strong>Налаштування</strong>.</li>
-          <li>Система запросить <strong>PIN-код</strong>. За замовчуванням PIN: <code class="key-badge">1234</code></li>
-          <li>Введіть PIN і натисніть <span class="ui-btn btn-dark-c">✓</span>.</li>
-          <li>У налаштуваннях знайдіть поле <strong>🔗 URL СЕРВЕРА</strong> та вставте свій URL.</li>
-          <li>Натисніть <span class="ui-btn btn-green">ЗБЕРЕГТИ</span>.</li>
-        </ul>
-
-        <div class="info-box">
-          <strong><i class="bi bi-link-45deg me-2"></i>Формат URL:</strong><br>
-          URL повинен містити параметри-замінники. Додаток підтримує:
-          <div class="mt-2 dark-box">
-            <code style="color:#00e5ff;">%LAT</code> — широта &nbsp;
-            <code style="color:#00e5ff;">%LON</code> — довгота &nbsp;
-            <code style="color:#00e5ff;">%SPD</code> — швидкість км/год<br>
-            <code style="color:#00e5ff;">%ALT</code> — висота &nbsp;
-            <code style="color:#00e5ff;">%ACC</code> — точність GPS (метри)<br>
-            <code style="color:#00e5ff;">%TIME</code> — час (ISO) &nbsp;
-            <code style="color:#00e5ff;">%DEVICE</code> — номер авто &nbsp;
-            <code style="color:#00e5ff;">%BAT</code> — заряд батареї<br>
-            <code style="color:#00e5ff;">%DIR</code> — напрямок (градуси)
-          </div>
-        </div>
-
-        <h4 class="fw-bold mt-4">Зміна PIN-коду (рекомендовано)</h4>
-        <div class="warning-box">
-          <strong><i class="bi bi-shield-exclamation me-2"></i>Рекомендація:</strong> Змініть PIN за замовчуванням <code>1234</code> на власний щоб захистити налаштування.
-        </div>
-        <ul class="steps-list">
-          <li>У налаштуваннях натисніть кнопку <span class="ui-btn btn-dark-c">🔑 ЗМІНИТИ PIN</span>.</li>
-          <li>Введіть поточний PIN (<code>1234</code>).</li>
-          <li>Введіть новий 4-значний PIN.</li>
-          <li>Підтвердіть новий PIN ще раз.</li>
-        </ul>
-        <div class="success-box">PIN збережено автоматично. Запам'ятайте новий PIN — відновити його без переустановки додатку неможливо.</div>
-      </section>
-
-      <!-- 4. ГОЛОВНИЙ ЕКРАН -->
+      <!-- 3. ГОЛОВНИЙ ЕКРАН -->
       <section id="main-screen" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#1e293b;"><i class="bi bi-grid-1x2-fill"></i></div>
-          <h2>4. Головний екран</h2>
+          <h2>3. Головний екран</h2>
         </div>
         <p>Головний екран містить усі основні елементи керування та відображення інформації.</p>
 
@@ -479,14 +428,6 @@
               </div>
             </div>
           </div>
-          <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-              <div class="card-body small bg-light">
-                <div class="fw-bold mb-1"><i class="bi bi-gear-fill text-secondary me-1"></i>Кнопка налаштувань</div>
-                Натисніть на іконку шестерні внизу екрану для входу в налаштування (потрібен PIN).
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -494,7 +435,7 @@
       <section id="car-number" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#e53935;"><i class="bi bi-car-front-fill"></i></div>
-          <h2>5. Номер авто</h2>
+          <h2>4. Номер авто</h2>
         </div>
         <p>Поле <strong>🚗 НОМЕР АВТО</strong> — ідентифікатор транспортного засобу, який надсилається з кожною точкою на сервер.</p>
 
@@ -542,7 +483,7 @@
       <section id="interval" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#f57c00;"><i class="bi bi-stopwatch-fill"></i></div>
-          <h2>6. Інтервал відправки</h2>
+          <h2>5. Інтервал відправки</h2>
         </div>
         <p>Інтервал визначає як <strong>часто</strong> додаток надсилає GPS-координати на сервер.</p>
 
@@ -572,7 +513,7 @@
       <section id="tracking" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#00897b;"><i class="bi bi-broadcast"></i></div>
-          <h2>7. Запуск та зупинка трекінгу</h2>
+          <h2>6. Запуск та зупинка трекінгу</h2>
         </div>
 
         <h4 class="fw-bold">Запуск трекінгу</h4>
@@ -651,7 +592,7 @@
       <section id="trip-stats" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#1565c0;"><i class="bi bi-speedometer2"></i></div>
-          <h2>8. Статистика поїздки</h2>
+          <h2>7. Статистика поїздки</h2>
         </div>
         <p>Статистика поїздки відображається <strong>лише під час активного трекінгу</strong> та скидається при кожному новому запуску.</p>
 
@@ -700,7 +641,7 @@
       <section id="map" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#2e7d32;"><i class="bi bi-map-fill"></i></div>
-          <h2>9. Карта маршруту</h2>
+          <h2>8. Карта маршруту</h2>
         </div>
         <p>Вбудована інтерактивна карта (<strong>Leaflet + OpenStreetMap</strong>) відображає поточне місцезнаходження та маршрут поїздки в реальному часі.</p>
 
@@ -748,7 +689,7 @@
       <section id="mileage" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#4527a0;"><i class="bi bi-bar-chart-fill"></i></div>
-          <h2>10. Кілометраж по автомобілю</h2>
+          <h2>9. Кілометраж по автомобілю</h2>
         </div>
         <p>Статистика кілометражу ведеться <strong>окремо для кожного номера авто</strong>. При зміні авто — статистика перемикається автоматично.</p>
 
@@ -806,102 +747,11 @@
         </div>
       </section>
 
-      <!-- 11. НАЛАШТУВАННЯ -->
-      <section id="settings" class="content-section">
-        <div class="section-title">
-          <div class="icon-square" style="background:#455a64;"><i class="bi bi-gear-fill"></i></div>
-          <h2>11. Налаштування</h2>
-        </div>
-        <p>Доступ до налаштувань захищений <strong>PIN-кодом</strong>. Натисніть кнопку <i class="bi bi-gear-fill"></i> внизу головного екрану.</p>
-
-        <h4 class="fw-bold mt-4">🔗 URL Сервера</h4>
-        <p>Адреса, на яку надсилаються GPS-дані. Підтримуються параметри-замінники:</p>
-        <div class="dark-box">
-          <div class="row g-2">
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%LAT</code> — широта</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%LON</code> — довгота</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%SPD</code> — швидкість</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%ALT</code> — висота</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%ACC</code> — точність GPS</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%TIME</code> — час (ISO)</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%DEVICE</code> — номер авто</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%BAT</code> — батарея %</div>
-            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%DIR</code> — напрямок °</div>
-          </div>
-        </div>
-
-        <ul class="steps-list mt-3">
-          <li>Очистіть поточний URL та введіть новий.</li>
-          <li>Натисніть <span class="ui-btn btn-green">ЗБЕРЕГТИ</span> — URL збережеться та застосується одразу.</li>
-        </ul>
-
-        <div class="warning-box">
-          <strong><i class="bi bi-bug me-2"></i>Якщо координати не надходять на сервер:</strong> перевірте правильність URL. Переконайтесь що сервер доступний і параметри правильно прописані.
-        </div>
-
-        <h4 class="fw-bold mt-4">🔑 Зміна PIN-коду</h4>
-        <ul class="steps-list">
-          <li>Натисніть кнопку <span class="ui-btn btn-dark-c">🔑 ЗМІНИТИ PIN</span> у налаштуваннях.</li>
-          <li>Введіть поточний PIN для підтвердження.</li>
-          <li>Введіть новий 4-значний PIN.</li>
-          <li>Повторіть новий PIN для підтвердження.</li>
-        </ul>
-
-        <div class="success-box">Новий PIN зберігається автоматично та діє негайно.</div>
-
-        <div class="danger-box">
-          <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Якщо забули PIN:</strong><br>
-          Відновлення PIN можливе лише через переустановку додатку. При цьому <strong>вся статистика та налаштування буде втрачена</strong>. Зберігайте PIN у надійному місці!
-        </div>
-      </section>
-
-      <!-- 12. PIN -->
-      <section id="pin" class="content-section">
-        <div class="section-title">
-          <div class="icon-square" style="background:#b71c1c;"><i class="bi bi-shield-lock-fill"></i></div>
-          <h2>12. PIN-код</h2>
-        </div>
-        <p>PIN-код захищає налаштування від випадкових або несанкціонованих змін. <strong>За замовчуванням: 1234.</strong></p>
-
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-              <div class="card-header fw-bold bg-dark text-white" style="font-size:.85rem;">Введення PIN</div>
-              <div class="card-body small bg-light">
-                <ul class="mb-0">
-                  <li>Натисніть цифри на цифровій клавіатурі — заповнюється 4 поля</li>
-                  <li><strong>⌫</strong> — видалити останній символ</li>
-                  <li><strong>✓</strong> — підтвердити введений PIN</li>
-                  <li>При невірному PIN — показується помилка, поля очищаються</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-              <div class="card-header fw-bold bg-dark text-white" style="font-size:.85rem;">Зміна PIN (4 кроки)</div>
-              <div class="card-body small bg-light">
-                <ol class="mb-0">
-                  <li>Введіть <strong>поточний</strong> PIN</li>
-                  <li>Введіть <strong>новий</strong> PIN</li>
-                  <li>Введіть новий PIN <strong>ще раз</strong> для підтвердження</li>
-                  <li>PIN збережено ✓</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="info-box">
-          <strong>PIN скидається до 1234 лише при повній переустановці додатку.</strong> При оновленні APK (встановлення поверх) — PIN зберігається.
-        </div>
-      </section>
-
-      <!-- 13. ОФЛАЙН -->
+      <!-- 10. ОФЛАЙН -->
       <section id="offline" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#37474f;"><i class="bi bi-wifi-off"></i></div>
-          <h2>13. Офлайн-режим</h2>
+          <h2>10. Офлайн-режим</h2>
         </div>
         <p>Якщо під час трекінгу відсутній інтернет — GPS-точки <strong>автоматично зберігаються в чергу</strong> на пристрої та надсилаються щойно з'явиться з'єднання.</p>
 
@@ -941,132 +791,11 @@
         </ul>
       </section>
 
-      <!-- 14. NOTIFICATIONS -->
-      <section id="notifications" class="content-section">
-        <div class="section-title">
-          <div class="icon-square" style="background:#d32f2f;"><i class="bi bi-bell"></i></div>
-          <h2>14. Push-сповіщення (Сторож трекінгу)</h2>
-        </div>
-        <p>Додаток автоматично <strong>моніторить активність трекінгу</strong> і відправляє push-сповіщення якщо трекінг перестав надсилати дані. Це допомагає виявити проблеми на ранній стадії.</p>
-
-        <h4 class="fw-bold mt-4">Як це працює</h4>
-        <p>При запуску трекінгу в системі планується <strong>сповіщення-сторож</strong>:</p>
-        <ul>
-          <li>📍 <strong>Перевіряється кожні</strong> 3x тривалість інтервалу (але не менше 60 секунд)</li>
-          <li>🔄 <strong>Автоматично переносить</strong> при кожній успішній отримці GPS-точки</li>
-          <li>✅ <strong>Скасовується</strong> коли ви натиснете "Зупинити"</li>
-          <li>⚠️ <strong>Спрацьовує</strong> якщо додаток упав, був убитий ОС, або GPS-дозволи скасовані</li>
-        </ul>
-
-        <div class="row g-3 mb-4">
-          <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
-              <div class="card-body">
-                <h6 class="fw-bold"><i class="bi bi-bell-fill text-danger me-2"></i>Інтервал контролю</h6>
-                <table class="table table-sm mb-0">
-                  <tr>
-                    <td style="color:#666;">5 сек</td>
-                    <td class="text-end"><span class="badge bg-secondary">60 сек</span></td>
-                  </tr>
-                  <tr>
-                    <td style="color:#666;">30 сек</td>
-                    <td class="text-end"><span class="badge bg-secondary">90 сек</span></td>
-                  </tr>
-                  <tr>
-                    <td style="color:#666;">1 хв</td>
-                    <td class="text-end"><span class="badge bg-secondary">3 хв</span></td>
-                  </tr>
-                  <tr>
-                    <td style="color:#666;">5 хв</td>
-                    <td class="text-end"><span class="badge bg-secondary">15 хв</span></td>
-                  </tr>
-                </table>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
-              <div class="card-body">
-                <h6 class="fw-bold"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Що це означає</h6>
-                <p class="small text-muted mb-0">Якщо вам прийшло сповіщення <code class="key-badge">⚠ GPS Tracker зупинено</code> — відкрийте додаток та перевірте:</p>
-                <ul class="small mt-2 mb-0">
-                  <li>Чи активний трекінг</li>
-                  <li>Чи є інтернет</li>
-                  <li>Дозволи GPS все ще активні</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="info-box">
-          <strong><i class="bi bi-lightbulb me-2"></i>Порада:</strong> Сповіщення спрацьовує тільки якщо щось не так. Це <strong>мертвий сторож</strong> — якщо трекінг працює нормально, ви його не почуєте.
-        </div>
-
-        <h4 class="fw-bold mt-4">Поширені сценарії</h4>
-        <div class="accordion" id="notifAccordion">
-          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
-            <h2 class="accordion-header">
-              <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#notif1">
-                Я отримав сповіщення — що робити?
-              </button>
-            </h2>
-            <div id="notif1" class="accordion-collapse collapse show" data-bs-parent="#notifAccordion">
-              <div class="accordion-body small">
-                <ol>
-                  <li>Відкрийте додаток та перевірте статус трекінгу (кнопка «Запустити» чи «Зупинити»).</li>
-                  <li>Якщо трекінг активний — перевірте статус мережі (WiFi/4G/Офлайн) у верхньому рядку.</li>
-                  <li>Перевірте логи в нижній частині екрану — там будуть подробиці про помилки.</li>
-                  <li>Якщо помилки продовжуються — перезавантажте додаток.</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#notif2">
-                Чому я не отримав сповіщення хоча трекінг упав?
-              </button>
-            </h2>
-            <div id="notif2" class="accordion-collapse collapse" data-bs-parent="#notifAccordion">
-              <div class="accordion-body small">
-                <p>Можливі причини:</p>
-                <ul>
-                  <li>У системних налаштуваннях вимкнені push-сповіщення для додатку.</li>
-                  <li>Ви перебуваєте в режимі «Без тривог» (DND / Do Not Disturb).</li>
-                  <li>Батарея була повністю розряджена раніше, ніж спрацювала система.</li>
-                  <li>Трекінг було зупинено вручну (тоді сповіщення навмисне не відправляється).</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#notif3">
-                Як дозволити сповіщення для додатку?
-              </button>
-            </h2>
-            <div id="notif3" class="accordion-collapse collapse" data-bs-parent="#notifAccordion">
-              <div class="accordion-body small">
-                <p><strong>На Android 13+:</strong></p>
-                <ol>
-                  <li>Відкрийте <strong>Налаштування → Додатки → GPS Tracker</strong></li>
-                  <li>Перейдіть до <strong>Дозволи → Сповіщення</strong></li>
-                  <li>Включіть <strong>«Дозволити»</strong></li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 15. TROUBLESHOOT -->
+      <!-- 11. TROUBLESHOOT -->
       <section id="troubleshoot" class="content-section">
         <div class="section-title">
           <div class="icon-square" style="background:#e65100;"><i class="bi bi-tools"></i></div>
-          <h2>15. Вирішення типових проблем</h2>
+          <h2>11. Вирішення типових проблем</h2>
         </div>
 
         <div class="accordion" id="faqAccordion">
@@ -1098,10 +827,9 @@
             <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
               <div class="accordion-body small">
                 <ul>
-                  <li>Перевірте правильність URL у налаштуваннях.</li>
-                  <li>Переконайтесь що сервер доступний (відкрийте URL у браузері).</li>
                   <li>Перевірте підключення до інтернету — можливо ви в офлайн-режимі.</li>
                   <li>Точки при помилках автоматично зберігаються в чергу і надійдуть пізніше.</li>
+                  <li>Зверніться до адміністратора якщо проблема не зникає.</li>
                 </ul>
               </div>
             </div>
@@ -1138,20 +866,6 @@
                   <li>Кілометраж рахується лише після <strong>успішної відправки</strong> точки. Якщо є помилки відправки — перевірте URL.</li>
                   <li>Захист від телепортації: якщо GPS стрибає більш ніж на 250 км/год — точка ігнорується.</li>
                 </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
-                Забув PIN-код
-              </button>
-            </h2>
-            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-              <div class="accordion-body small">
-                <p><strong>Зверніться до адміністратора</strong> для скидання PIN.</p>
-                <p class="mb-0">Самостійно відновити PIN можна лише через <strong>повну переустановку</strong> додатку (видалення + встановлення заново). При цьому вся статистика та налаштування будуть втрачені.</p>
               </div>
             </div>
           </div>
