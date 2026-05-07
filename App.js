@@ -10,7 +10,17 @@ import * as TaskManager from 'expo-task-manager';
 import * as Battery from 'expo-battery';
 import * as Network from 'expo-network';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
+
+// ─── Notification handler (must be set before any notification fires) ─
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 // ─── Constants ────────────────────────────────────────────────────
 const LOCATION_TASK = 'bg-location';
@@ -118,27 +128,53 @@ async function sendWithRetry(finalUrl) {
 }
 
 // ─── Mileage Storage ──────────────────────────────────────────────
-async function addMileageKm(km) {
+function mileageKey(deviceId, date) {
+  const id = (deviceId || '').trim().replace(/\s+/g, '_') || 'unknown';
+  return `km_${id}_${date}`;
+}
+
+async function addMileageKm(km, deviceId) {
   if (km <= 0 || km > 10) return;
   const today = new Date().toISOString().slice(0, 10);
-  const key = `km_${today}`;
+  const key = mileageKey(deviceId, today);
   const existing = parseFloat(await AsyncStorage.getItem(key) || '0');
   await AsyncStorage.setItem(key, String((existing + km).toFixed(3)));
 }
 
-async function getMileageStats() {
+async function getMileageStats(deviceId) {
   const today = new Date();
   let todayKm = 0, weekKm = 0, monthKm = 0;
   for (let i = 0; i < 31; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
-    const key = `km_${d.toISOString().slice(0, 10)}`;
+    const key = mileageKey(deviceId, d.toISOString().slice(0, 10));
     const km = parseFloat(await AsyncStorage.getItem(key) || '0');
     if (i === 0) todayKm += km;
     if (i < 7)  weekKm  += km;
     monthKm += km;
   }
   return { today: todayKm, week: weekKm, month: monthKm };
+}
+
+// ─── Watchdog Notification ────────────────────────────────────────
+const WATCHDOG_ID = 'gps-watchdog';
+
+async function scheduleWatchdog(intervalMs) {
+  await Notifications.cancelScheduledNotificationAsync(WATCHDOG_ID).catch(() => {});
+  const seconds = Math.max(Math.round((intervalMs * 3) / 1000), 60);
+  await Notifications.scheduleNotificationAsync({
+    identifier: WATCHDOG_ID,
+    content: {
+      title: '⚠ GPS Tracker зупинено',
+      body: 'Трекінг не надсилає дані. Перевірте додаток.',
+      sound: true,
+    },
+    trigger: { seconds },
+  }).catch(() => {});
+}
+
+async function cancelWatchdog() {
+  await Notifications.cancelScheduledNotificationAsync(WATCHDOG_ID).catch(() => {});
 }
 
 // ─── GPS Quality ──────────────────────────────────────────────────
@@ -204,7 +240,11 @@ TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
   const loc = data.locations[0];
   if ((loc.coords.accuracy ?? 999) > 30) return;
   const battery = await Battery.getBatteryLevelAsync().then(l => Math.round(l * 100)).catch(() => null);
-  await sendWithRetry(buildUrl(url, deviceId, loc, battery));
+  const result = await sendWithRetry(buildUrl(url, deviceId, loc, battery));
+  if (result.ok) {
+    const intervalMs = parseInt(await AsyncStorage.getItem('tracker_interval') || '10000');
+    await scheduleWatchdog(intervalMs);
+  }
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -239,6 +279,9 @@ export default function App() {
 
   const [url, setUrl]                     = useState(DEFAULT_URL);
   const [deviceId, setDeviceId]           = useState('');
+  const [savedCars, setSavedCars]         = useState([]);
+  const [suggestions, setSuggestions]     = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedInterval, setSelectedInterval] = useState(INTERVALS[1]);
 
   const [tracking, setTracking]           = useState(false);
@@ -254,11 +297,14 @@ export default function App() {
   const [lastStatus, setLastStatus]       = useState(null);
   const [logs, setLogs]                   = useState([]);
   const [tripKm, setTripKm]               = useState(0);
+  const [maxSpeed, setMaxSpeed]           = useState(0);
+  const [avgSpeed, setAvgSpeed]           = useState(0);
   const [mileageStats, setMileageStats]   = useState({ today: 0, week: 0, month: 0 });
   const [showMap, setShowMap]             = useState(true);
 
   const timerRef       = useRef(null);
   const uptimeRef      = useRef(null);
+  const intervalRef    = useRef(selectedInterval.value);
   const sentRef        = useRef(0);
   const errRef         = useRef(0);
   const watchRef       = useRef(null);
@@ -266,14 +312,27 @@ export default function App() {
   const lastSentLocRef = useRef(null);
   const isSendingRef   = useRef(false);
   const tripKmRef      = useRef(0);
+  const maxSpeedRef    = useRef(0);
+  const speedSumRef    = useRef(0);
+  const speedCountRef  = useRef(0);
   const webViewRef     = useRef(null);
   const pulseScale     = useRef(new Animated.Value(1)).current;
   const pulseOpacity   = useRef(new Animated.Value(1)).current;
 
+  // ── Notification permission ────────────────────────────────────
+  useEffect(() => {
+    Notifications.requestPermissionsAsync().catch(() => {});
+  }, []);
+
+  // ── Keep intervalRef in sync ───────────────────────────────────
+  useEffect(() => {
+    intervalRef.current = selectedInterval.value;
+  }, [selectedInterval]);
+
   // ── Load settings ──────────────────────────────────────────────
   useEffect(() => {
     AsyncStorage.multiGet([
-      'tracker_url', 'tracker_device_id', 'tracker_pin', 'tracker_interval',
+      'tracker_url', 'tracker_device_id', 'tracker_pin', 'tracker_interval', 'tracker_saved_cars',
     ]).then(vals => {
       setUrl(vals[0][1] || DEFAULT_URL);
       if (vals[1][1]) setDeviceId(vals[1][1]);
@@ -282,10 +341,18 @@ export default function App() {
         const found = INTERVALS.find(i => i.value === parseInt(vals[3][1]));
         if (found) setSelectedInterval(found);
       }
+      if (vals[4][1]) {
+        try { setSavedCars(JSON.parse(vals[4][1])); } catch {}
+      }
+      getMileageStats(vals[1][1] || '').then(setMileageStats);
     });
     getQueueCount().then(setQueueCount);
-    getMileageStats().then(setMileageStats);
   }, []);
+
+  // ── Refresh mileage stats when car changes ─────────────────────
+  useEffect(() => {
+    if (deviceId) getMileageStats(deviceId).then(setMileageStats);
+  }, [deviceId]);
 
   // ── Battery polling ────────────────────────────────────────────
   useEffect(() => {
@@ -394,9 +461,18 @@ export default function App() {
         if (km > 0 && km < 10) {
           tripKmRef.current += km;
           setTripKm(parseFloat(tripKmRef.current.toFixed(2)));
-          await addMileageKm(km);
-          getMileageStats().then(setMileageStats);
+          await addMileageKm(km, deviceId);
+          getMileageStats(deviceId).then(setMileageStats);
         }
+      }
+
+      // Update speed stats
+      const spd = loc.coords.speed != null ? loc.coords.speed * 3.6 : 0;
+      if (spd > 0) {
+        if (spd > maxSpeedRef.current) { maxSpeedRef.current = spd; setMaxSpeed(Math.round(spd)); }
+        speedSumRef.current += spd;
+        speedCountRef.current += 1;
+        setAvgSpeed(Math.round(speedSumRef.current / speedCountRef.current));
       }
 
       lastSentLocRef.current = loc;
@@ -415,6 +491,7 @@ export default function App() {
         sentRef.current++;
         setSentCount(sentRef.current);
         addLog(`✓ ${deviceId} → ${result.status}`, true);
+        scheduleWatchdog(intervalRef.current);
       } else {
         errRef.current++;
         setErrorCount(errRef.current);
@@ -446,17 +523,22 @@ export default function App() {
     let bg = 'denied';
     try { ({ status: bg } = await Location.requestBackgroundPermissionsAsync()); } catch {}
 
+    const updatedCars = [deviceId.trim(), ...savedCars.filter(c => c !== deviceId.trim())].slice(0, 10);
+    setSavedCars(updatedCars);
     await AsyncStorage.multiSet([
-      ['tracker_url',      url],
-      ['tracker_device_id', deviceId],
-      ['tracker_interval',  String(selectedInterval.value)],
+      ['tracker_url',        url],
+      ['tracker_device_id',  deviceId],
+      ['tracker_interval',   String(selectedInterval.value)],
+      ['tracker_saved_cars', JSON.stringify(updatedCars)],
     ]);
 
     sentRef.current = 0; errRef.current = 0; tripKmRef.current = 0;
-    setSentCount(0); setErrorCount(0); setTripKm(0);
+    maxSpeedRef.current = 0; speedSumRef.current = 0; speedCountRef.current = 0;
+    setSentCount(0); setErrorCount(0); setTripKm(0); setMaxSpeed(0); setAvgSpeed(0);
     setStartTs(Date.now());
     setTracking(true);
     await activateKeepAwakeAsync();
+    scheduleWatchdog(selectedInterval.value);
     addLog('▶ Трекінг запущено', true);
 
     if (webViewRef.current) {
@@ -513,6 +595,7 @@ export default function App() {
     if (await TaskManager.isTaskRegisteredAsync(LOCATION_TASK)) {
       await Location.stopLocationUpdatesAsync(LOCATION_TASK);
     }
+    cancelWatchdog();
     deactivateKeepAwake();
     setTracking(false); setStartTs(null);
     addLog('⏹ Трекінг зупинено', false);
@@ -697,12 +780,42 @@ export default function App() {
           <TextInput
             style={s.carInput}
             value={deviceId}
-            onChangeText={setDeviceId}
+            onChangeText={text => {
+              setDeviceId(text);
+              const filtered = savedCars.filter(c =>
+                c.toLowerCase().includes(text.toLowerCase()) && c !== text
+              );
+              setSuggestions(filtered);
+              setShowSuggestions(filtered.length > 0 && text.length > 0);
+            }}
+            onFocus={() => {
+              if (savedCars.length > 0 && deviceId.length === 0) {
+                setSuggestions(savedCars);
+                setShowSuggestions(true);
+              }
+            }}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
             placeholder="AA 1234 BB"
             placeholderTextColor="#1a2a3a"
             autoCapitalize="characters"
             editable={!tracking}
           />
+          {showSuggestions && (
+            <View style={s.suggestionsBox}>
+              {suggestions.map((item, idx) => (
+                <TouchableOpacity
+                  key={idx}
+                  style={[s.suggestionItem, idx < suggestions.length - 1 && s.suggestionBorder]}
+                  onPress={() => {
+                    setDeviceId(item);
+                    setShowSuggestions(false);
+                  }}
+                >
+                  <Text style={s.suggestionText}>{item}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
         </View>
 
         {/* Interval */}
@@ -745,24 +858,36 @@ export default function App() {
 
         {/* Stats row */}
         {tracking && (
-          <View style={s.statsRow}>
-            <View style={s.statBox}>
-              <Text style={s.statNum}>{sentCount}</Text>
-              <Text style={s.statLabel}>Відправлено</Text>
+          <>
+            <View style={s.statsRow}>
+              <View style={s.statBox}>
+                <Text style={s.statNum}>{sentCount}</Text>
+                <Text style={s.statLabel}>Відправлено</Text>
+              </View>
+              <View style={[s.statBox, errorCount > 0 && s.statBoxErr]}>
+                <Text style={[s.statNum, errorCount > 0 && { color: '#ff5252' }]}>{errorCount}</Text>
+                <Text style={s.statLabel}>Помилок</Text>
+              </View>
+              <View style={s.statBox}>
+                <Text style={[s.statNum, { fontSize: 15 }]}>{uptime}</Text>
+                <Text style={s.statLabel}>Час роботи</Text>
+              </View>
+              <View style={s.statBox}>
+                <Text style={[s.statNum, { fontSize: 18 }]}>{tripKm.toFixed(1)}</Text>
+                <Text style={s.statLabel}>км поїздки</Text>
+              </View>
             </View>
-            <View style={[s.statBox, errorCount > 0 && s.statBoxErr]}>
-              <Text style={[s.statNum, errorCount > 0 && { color: '#ff5252' }]}>{errorCount}</Text>
-              <Text style={s.statLabel}>Помилок</Text>
+            <View style={s.statsRow}>
+              <View style={s.statBox}>
+                <Text style={[s.statNum, { color: '#ff6b35' }]}>{maxSpeed}</Text>
+                <Text style={s.statLabel}>макс км/год</Text>
+              </View>
+              <View style={s.statBox}>
+                <Text style={[s.statNum, { color: '#4fc3f7' }]}>{avgSpeed}</Text>
+                <Text style={s.statLabel}>сер км/год</Text>
+              </View>
             </View>
-            <View style={s.statBox}>
-              <Text style={[s.statNum, { fontSize: 15 }]}>{uptime}</Text>
-              <Text style={s.statLabel}>Час роботи</Text>
-            </View>
-            <View style={s.statBox}>
-              <Text style={[s.statNum, { fontSize: 18 }]}>{tripKm.toFixed(1)}</Text>
-              <Text style={s.statLabel}>км поїздки</Text>
-            </View>
-          </View>
+          </>
         )}
 
         {/* GPS info */}
@@ -814,7 +939,7 @@ export default function App() {
         {/* Mileage summary */}
         <TouchableOpacity
           style={s.card}
-          onPress={() => { getMileageStats().then(setMileageStats); setScreen('stats'); }}
+          onPress={() => { getMileageStats(deviceId).then(setMileageStats); setScreen('stats'); }}
         >
           <Text style={s.cardLabel}>📊  КІЛОМЕТРАЖ (натисніть для деталей)</Text>
           <View style={s.mileageRow}>
@@ -890,6 +1015,11 @@ const s = StyleSheet.create({
   cardLabel: { color: '#2a5a6a', fontSize: 10, fontWeight: '700', letterSpacing: 1.5, marginBottom: 10 },
 
   carInput: { color: '#fff', fontSize: 30, fontWeight: '800', letterSpacing: 4, paddingVertical: 4 },
+
+  suggestionsBox:   { marginTop: 8, borderRadius: 10, borderWidth: 1, borderColor: BORDER, backgroundColor: '#0d1f2d', overflow: 'hidden' },
+  suggestionItem:   { paddingVertical: 10, paddingHorizontal: 12 },
+  suggestionBorder: { borderBottomWidth: 1, borderBottomColor: BORDER },
+  suggestionText:   { color: '#fff', fontSize: 20, fontWeight: '700', letterSpacing: 3 },
 
   chipRow:    { flexDirection: 'row', gap: 8 },
   chip:       { flex: 1, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: BORDER, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.02)' },

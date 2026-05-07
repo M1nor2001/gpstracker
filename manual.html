@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Інструкція | GPS Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --success: #198754;
+      --danger: #dc3545;
+      --warning: #ffc107;
+      --dark: #0d1f2d;
+      --accent: #00e5ff;
+      --glass: rgba(255,255,255,0.97);
+    }
+    body {
+      background: linear-gradient(135deg, #e8f4fd 0%, #c8dff0 100%);
+      background-attachment: fixed;
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      color: #1a2a3a;
+      line-height: 1.7;
+    }
+    .manual-header {
+      background: var(--dark);
+      color: white;
+      padding: 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    }
+    .sidebar-sticky {
+      position: sticky;
+      top: 90px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      background: var(--glass);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.06);
+      border: 1px solid rgba(255,255,255,.7);
+    }
+    .nav-link {
+      color: #495057;
+      border-radius: 8px;
+      margin-bottom: 3px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-link:hover { background: #e3f2fd; color: var(--primary); transform: translateX(4px); }
+    .nav-link.active { background: var(--dark); color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    .content-section {
+      background: var(--glass);
+      border-radius: 20px;
+      padding: 48px;
+      margin-bottom: 36px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.04);
+      border: 1px solid rgba(255,255,255,.8);
+    }
+    .section-title {
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 26px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #e3f2fd;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 1.6rem;
+    }
+    .icon-square {
+      width: 52px; height: 52px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 14px;
+      font-size: 1.6rem;
+      color: white;
+      box-shadow: 0 6px 15px rgba(0,0,0,.15);
+      flex-shrink: 0;
+    }
+    .steps-list { list-style: none; padding: 0; counter-reset: step; }
+    .steps-list li {
+      position: relative;
+      padding-left: 56px;
+      margin-bottom: 20px;
+    }
+    .steps-list li::before {
+      content: counter(step);
+      counter-increment: step;
+      position: absolute;
+      left: 0; top: 0;
+      width: 38px; height: 38px;
+      background: white;
+      border: 3px solid var(--primary);
+      color: var(--primary);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 32px;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,.08);
+    }
+    .info-box    { background: #e3f2fd; border-left: 5px solid var(--primary); padding: 16px 18px; border-radius: 10px; margin: 20px 0; }
+    .warning-box { background: #fff8e1; border-left: 5px solid var(--warning); padding: 16px 18px; border-radius: 10px; color: #5d4037; margin: 20px 0; }
+    .danger-box  { background: #fce4ec; border-left: 5px solid var(--danger); padding: 16px 18px; border-radius: 10px; color: #7b1a2a; margin: 20px 0; }
+    .success-box { background: #e8f5e9; border-left: 5px solid var(--success); padding: 16px 18px; border-radius: 10px; color: #1b5e20; margin: 20px 0; }
+    .dark-box    { background: #0d1f2d; border-radius: 12px; padding: 18px 20px; margin: 20px 0; color: #b0bec5; }
+    .dark-box strong { color: #00e5ff; }
+    .ui-btn {
+      padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: .88em;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2); color: white; display: inline-block;
+    }
+    .btn-red    { background: #dc3545; }
+    .btn-green  { background: #198754; }
+    .btn-dark-c { background: #0d1f2d; }
+    .btn-blue   { background: #0d6efd; }
+    .btn-yellow { background: #ffc107; color: #000; }
+    .btn-cyan   { background: #00bcd4; }
+    .screen-mockup {
+      background: #0d1f2d;
+      border-radius: 16px;
+      padding: 20px;
+      margin: 24px 0;
+      border: 2px solid #1e3a4a;
+    }
+    .screen-mockup .screen-title {
+      color: #2a5a6a;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .screen-mockup .screen-value {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .stat-card {
+      background: #0f2535;
+      border: 1px solid #1e3a4a;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-card .num { color: #00e5ff; font-size: 1.6rem; font-weight: 800; }
+    .stat-card .lbl { color: #2a5a6a; font-size: 11px; margin-top: 2px; letter-spacing: .5px; }
+    .key-badge {
+      display: inline-block;
+      background: #e3f2fd;
+      color: #0d47a1;
+      border: 1px solid #90caf9;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-size: .88em;
+      font-weight: 700;
+    }
+    .interval-chip {
+      display: inline-block;
+      background: #1e3a4a;
+      color: #fff;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-weight: 700;
+      font-size: .88em;
+      margin: 2px;
+    }
+    .interval-chip.active { background: #00bcd4; color: #000; }
+    #lightbox {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,.95); z-index: 9999;
+      display: none; justify-content: center; align-items: center;
+      opacity: 0; transition: opacity .3s;
+    }
+    #lightbox.show { opacity: 1; }
+    #lightbox img { max-width: 95vw; max-height: 90vh; border-radius: 6px; }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 30px;
+      color: white; font-size: 3.5rem; cursor: pointer; line-height: 1;
+    }
+    .lightbox-close:hover { color: var(--danger); }
+    .img-card {
+      background: white; padding: 12px; border-radius: 12px;
+      border: 1px solid #dee2e6; margin: 24px 0; text-align: center;
+      cursor: zoom-in; transition: all .3s;
+    }
+    .img-card:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(0,0,0,.1); border-color: var(--primary); }
+    .img-card img { max-width: 100%; height: auto; max-height: 460px; border-radius: 8px; }
+    .img-caption { display: block; margin-top: 10px; font-weight: 700; color: #6c757d; font-size: .82rem; letter-spacing: .5px; text-transform: uppercase; }
+    @media (max-width: 991px) {
+      .content-section { padding: 22px 16px !important; }
+      .section-title { font-size: 1.3rem; }
+      .sidebar-sticky {
+        position: fixed; top: 0; left: -100%; width: 280px; height: 100vh;
+        background: white; z-index: 2000; transition: .3s; padding: 16px !important;
+        box-shadow: 8px 0 30px rgba(0,0,0,.2); border-radius: 0;
+      }
+      .sidebar-sticky.active { left: 0; }
+      #mobile-menu-btn { display: flex !important; }
+      #mobile-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,.5); z-index: 1999; display: none;
+      }
+      #mobile-overlay.active { display: block; }
+    }
+    @media print {
+      .manual-header, .sidebar-sticky, #lightbox, .no-print { display: none !important; }
+      body { background: white !important; }
+      .col-lg-9 { max-width: 100% !important; flex: 0 0 100%; }
+      .col-lg-3 { display: none !important; }
+      .content-section { box-shadow: none !important; border: none !important; border-bottom: 2px solid #eee !important; padding: 0 0 20px !important; background: white !important; }
+    }
+  </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#manual-nav" data-bs-offset="120">
+
+<div id="mobile-overlay" onclick="toggleMenu()"></div>
+
+<header class="manual-header">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <button id="mobile-menu-btn" class="btn btn-secondary d-none align-items-center justify-content-center" style="width:42px;height:42px;border-radius:10px;flex-shrink:0;" onclick="toggleMenu()">
+      <i class="bi bi-list fs-3"></i>
+    </button>
+    <div class="d-flex align-items-center gap-3 flex-shrink-0">
+      <div style="width:42px;height:42px;background:#00e5ff;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-geo-alt-fill fs-5 text-dark"></i>
+      </div>
+      <div class="d-none d-md-block">
+        <div style="font-weight:800;font-size:1rem;line-height:1.1;color:#fff;">GPS TRACKER</div>
+        <div style="font-size:.72rem;opacity:.6;font-weight:500;color:#b0bec5;">Повний довідник користувача</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2 flex-grow-1 justify-content-end">
+      <input type="text" id="searchInput" class="form-control rounded-pill border-0 shadow-sm" placeholder="🔍 Пошук..." style="max-width:240px;background:#1e3a4a;color:#fff;">
+      <button onclick="window.print()" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold no-print">
+        <i class="bi bi-printer-fill me-1"></i><span class="d-none d-sm-inline">Друк</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-3 d-none d-lg-block" id="sidebar">
+      <nav id="manual-nav" class="sidebar-sticky">
+        <h6 class="fw-bold text-uppercase text-muted" style="font-size:.66rem;letter-spacing:.08em;margin-bottom:10px;">Розділи</h6>
+        <ul class="nav flex-column">
+          <li><a class="nav-link active" href="#intro"><i class="bi bi-info-circle"></i> 1. Вступ</a></li>
+          <li><a class="nav-link" href="#install"><i class="bi bi-download"></i> 2. Встановлення</a></li>
+          <li><a class="nav-link" href="#first-launch"><i class="bi bi-play-circle"></i> 3. Перший запуск</a></li>
+          <li><a class="nav-link" href="#main-screen"><i class="bi bi-grid"></i> 4. Головний екран</a></li>
+          <li><a class="nav-link" href="#car-number"><i class="bi bi-car-front"></i> 5. Номер авто</a></li>
+          <li><a class="nav-link" href="#interval"><i class="bi bi-stopwatch"></i> 6. Інтервал</a></li>
+          <li><a class="nav-link" href="#tracking"><i class="bi bi-broadcast"></i> 7. Трекінг</a></li>
+          <li><a class="nav-link" href="#trip-stats"><i class="bi bi-speedometer2"></i> 8. Статистика поїздки</a></li>
+          <li><a class="nav-link" href="#map"><i class="bi bi-map"></i> 9. Карта</a></li>
+          <li><a class="nav-link" href="#mileage"><i class="bi bi-bar-chart"></i> 10. Кілометраж</a></li>
+          <li><a class="nav-link" href="#settings"><i class="bi bi-gear"></i> 11. Налаштування</a></li>
+          <li><a class="nav-link" href="#pin"><i class="bi bi-shield-lock"></i> 12. PIN-код</a></li>
+          <li><a class="nav-link" href="#offline"><i class="bi bi-wifi-off"></i> 13. Офлайн-режим</a></li>
+          <li><a class="nav-link" href="#notifications"><i class="bi bi-bell"></i> 14. Push-сповіщення</a></li>
+          <li><a class="nav-link" href="#troubleshoot"><i class="bi bi-tools"></i> 15. Вирішення проблем</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="col-lg-9">
+
+      <!-- 1. ВСТУП -->
+      <section id="intro" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#0d6efd;"><i class="bi bi-geo-alt-fill"></i></div>
+          <h2>1. Вступ</h2>
+        </div>
+        <p class="lead">Ласкаво просимо до <strong>GPS Tracker</strong> — мобільного додатку для автоматичного відстеження місцезнаходження транспортних засобів.</p>
+        <p>Додаток надсилає GPS-координати на ваш сервер у реальному часі, веде кілометраж та статистику по кожному автомобілю окремо.</p>
+
+        <div class="success-box">
+          <strong><i class="bi bi-check-circle-fill me-2"></i>Що вміє додаток:</strong>
+          <ul class="mb-0 mt-2">
+            <li>Надсилає координати на сервер (Google Sheets або власний) з обраним інтервалом</li>
+            <li>Веде облік кілометражу окремо для кожного автомобіля</li>
+            <li>Показує статистику поїздки: пройдені км, максимальну та середню швидкість</li>
+            <li>Відображає маршрут на інтерактивній карті (Leaflet)</li>
+            <li>Зберігає точки в чергу при відсутності інтернету та надсилає їх автоматично</li>
+            <li>Запам'ятовує раніше введені номери авто і підказує їх при введенні</li>
+            <li>Захищає налаштування PIN-кодом</li>
+            <li>Утримує екран активним під час трекінгу</li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <strong><i class="bi bi-phone me-2"></i>Вимоги до пристрою:</strong>
+          <ul class="mb-0 mt-1">
+            <li>Android 8.0 або новіший</li>
+            <li>GPS/GNSS модуль</li>
+            <li>Доступ до інтернету (для надсилання даних)</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 2. ВСТАНОВЛЕННЯ -->
+      <section id="install" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#7c3aed;"><i class="bi bi-download"></i></div>
+          <h2>2. Встановлення APK</h2>
+        </div>
+        <p>Додаток розповсюджується як <strong>APK-файл</strong> — пакет для прямого встановлення на Android без Google Play.</p>
+
+        <h4 class="fw-bold mt-4">Крок 1 — Отримайте APK-файл</h4>
+        <p>Отримайте файл <code>gpstracker.apk</code> від адміністратора або завантажте з посилання що надав адміністратор.</p>
+
+        <h4 class="fw-bold mt-4">Крок 2 — Дозвольте встановлення з невідомих джерел</h4>
+        <div class="warning-box">
+          <strong><i class="bi bi-exclamation-triangle me-2"></i>Важливо!</strong> Android за замовчуванням блокує встановлення з файлів. Потрібно один раз дозволити.
+        </div>
+        <ul class="steps-list">
+          <li>Відкрийте <strong>Налаштування</strong> телефону.</li>
+          <li>Перейдіть у <strong>Безпека</strong> (або «Конфіденційність» → «Встановлення невідомих додатків»).</li>
+          <li>Знайдіть браузер або файловий менеджер, через який відкриватимете APK.</li>
+          <li>Увімкніть перемикач <strong>"Дозволити з цього джерела"</strong>.</li>
+        </ul>
+
+        <div class="info-box">
+          <strong><i class="bi bi-lightbulb-fill me-2"></i>На різних версіях Android:</strong><br>
+          На Android 8+ дозвіл запитується автоматично при першій спробі встановити APK — просто натисніть <strong>"Налаштування"</strong> у діалозі та увімкніть дозвіл.
+        </div>
+
+        <h4 class="fw-bold mt-4">Крок 3 — Встановіть APK</h4>
+        <ul class="steps-list">
+          <li>Знайдіть завантажений файл <code>gpstracker.apk</code> у папці <strong>Завантаження</strong>.</li>
+          <li>Натисніть на файл — відкриється діалог встановлення.</li>
+          <li>Натисніть <span class="ui-btn btn-blue">ВСТАНОВИТИ</span>.</li>
+          <li>Після завершення натисніть <span class="ui-btn btn-green">ВІДКРИТИ</span>.</li>
+        </ul>
+
+        <div class="success-box">
+          <strong>Готово!</strong> Іконка додатку <strong>GPS Tracker</strong> з'явиться на головному екрані телефону.
+        </div>
+
+        <h4 class="fw-bold mt-4">Оновлення додатку</h4>
+        <p>Для оновлення просто встановіть нову версію APK поверх старої — всі ваші налаштування та статистика збережуться.</p>
+      </section>
+
+      <!-- 3. ПЕРШИЙ ЗАПУСК -->
+      <section id="first-launch" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#0891b2;"><i class="bi bi-play-circle-fill"></i></div>
+          <h2>3. Перший запуск та налаштування</h2>
+        </div>
+        <p>Після першого запуску потрібно налаштувати <strong>URL сервера</strong> — адресу, куди додаток надсилатиме координати.</p>
+
+        <h4 class="fw-bold mt-4">Налаштування URL</h4>
+        <ul class="steps-list">
+          <li>Відкрийте додаток. Внизу головного екрану знайдіть іконку <i class="bi bi-gear-fill"></i> (шестерня) — це кнопка <strong>Налаштування</strong>.</li>
+          <li>Система запросить <strong>PIN-код</strong>. За замовчуванням PIN: <code class="key-badge">1234</code></li>
+          <li>Введіть PIN і натисніть <span class="ui-btn btn-dark-c">✓</span>.</li>
+          <li>У налаштуваннях знайдіть поле <strong>🔗 URL СЕРВЕРА</strong> та вставте свій URL.</li>
+          <li>Натисніть <span class="ui-btn btn-green">ЗБЕРЕГТИ</span>.</li>
+        </ul>
+
+        <div class="info-box">
+          <strong><i class="bi bi-link-45deg me-2"></i>Формат URL:</strong><br>
+          URL повинен містити параметри-замінники. Додаток підтримує:
+          <div class="mt-2 dark-box">
+            <code style="color:#00e5ff;">%LAT</code> — широта &nbsp;
+            <code style="color:#00e5ff;">%LON</code> — довгота &nbsp;
+            <code style="color:#00e5ff;">%SPD</code> — швидкість км/год<br>
+            <code style="color:#00e5ff;">%ALT</code> — висота &nbsp;
+            <code style="color:#00e5ff;">%ACC</code> — точність GPS (метри)<br>
+            <code style="color:#00e5ff;">%TIME</code> — час (ISO) &nbsp;
+            <code style="color:#00e5ff;">%DEVICE</code> — номер авто &nbsp;
+            <code style="color:#00e5ff;">%BAT</code> — заряд батареї<br>
+            <code style="color:#00e5ff;">%DIR</code> — напрямок (градуси)
+          </div>
+        </div>
+
+        <h4 class="fw-bold mt-4">Зміна PIN-коду (рекомендовано)</h4>
+        <div class="warning-box">
+          <strong><i class="bi bi-shield-exclamation me-2"></i>Рекомендація:</strong> Змініть PIN за замовчуванням <code>1234</code> на власний щоб захистити налаштування.
+        </div>
+        <ul class="steps-list">
+          <li>У налаштуваннях натисніть кнопку <span class="ui-btn btn-dark-c">🔑 ЗМІНИТИ PIN</span>.</li>
+          <li>Введіть поточний PIN (<code>1234</code>).</li>
+          <li>Введіть новий 4-значний PIN.</li>
+          <li>Підтвердіть новий PIN ще раз.</li>
+        </ul>
+        <div class="success-box">PIN збережено автоматично. Запам'ятайте новий PIN — відновити його без переустановки додатку неможливо.</div>
+      </section>
+
+      <!-- 4. ГОЛОВНИЙ ЕКРАН -->
+      <section id="main-screen" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#1e293b;"><i class="bi bi-grid-1x2-fill"></i></div>
+          <h2>4. Головний екран</h2>
+        </div>
+        <p>Головний екран містить усі основні елементи керування та відображення інформації.</p>
+
+        <div class="screen-mockup">
+          <div class="row g-2">
+            <div class="col-12 text-center mb-2" style="color:#2a5a6a;font-size:11px;letter-spacing:1px;font-weight:700;">▲ ВЕРХНЯ ПАНЕЛЬ</div>
+            <div class="col-6">
+              <div style="background:#0f2535;border-radius:8px;padding:8px 12px;font-size:11px;color:#b0bec5;">
+                🔋 <span style="color:#00e5ff;">85%</span> &nbsp;|&nbsp; 📡 <span style="color:#00e676;">WiFi</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:#0f2535;border-radius:8px;padding:8px 12px;font-size:11px;color:#b0bec5;">
+                GPS: <span style="color:#00e676;">±8м</span>
+              </div>
+            </div>
+          </div>
+          <hr style="border-color:#1e3a4a;">
+          <div class="row g-2">
+            <div class="col-12" style="color:#2a5a6a;font-size:10px;letter-spacing:1px;font-weight:700;">🚗 НОМЕР АВТО</div>
+            <div class="col-12" style="color:#fff;font-size:24px;font-weight:800;letter-spacing:4px;">АА 1234 ВВ</div>
+          </div>
+          <hr style="border-color:#1e3a4a;">
+          <div class="row g-2">
+            <div class="col-12" style="color:#2a5a6a;font-size:10px;letter-spacing:1px;font-weight:700;">⏱ ІНТЕРВАЛ</div>
+            <div class="col-12">
+              <span class="interval-chip">5с</span>
+              <span class="interval-chip">10с</span>
+              <span class="interval-chip active">30с</span>
+              <span class="interval-chip">1хв</span>
+              <span class="interval-chip">5хв</span>
+            </div>
+          </div>
+          <hr style="border-color:#1e3a4a;">
+          <div class="row g-2 text-center">
+            <div class="col-12">
+              <div style="background:#00e5ff;color:#000;border-radius:14px;padding:14px;font-weight:800;font-size:16px;letter-spacing:2px;">▶ ПОЧАТИ ТРЕКІНГ</div>
+            </div>
+          </div>
+          <hr style="border-color:#1e3a4a;">
+          <div class="row g-2 text-center" style="color:#2a5a6a;font-size:10px;letter-spacing:1px;font-weight:700;">
+            <div class="col-12 mb-1">📊 КІЛОМЕТРАЖ (натисніть для деталей)</div>
+            <div class="col-4"><div style="color:#00e5ff;font-size:18px;font-weight:800;">24.3</div><div>сьогодні</div></div>
+            <div class="col-4"><div style="color:#00e5ff;font-size:18px;font-weight:800;">187.6</div><div>тиждень</div></div>
+            <div class="col-4"><div style="color:#00e5ff;font-size:18px;font-weight:800;">512.1</div><div>місяць</div></div>
+          </div>
+        </div>
+
+        <h4 class="fw-bold mt-4">Елементи верхньої панелі</h4>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body small bg-light">
+                <div class="fw-bold mb-1"><i class="bi bi-battery-full text-success me-1"></i>Заряд батареї</div>
+                Відображається у відсотках. Оновлюється кожні 30 секунд та надсилається разом з координатами.
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body small bg-light">
+                <div class="fw-bold mb-1"><i class="bi bi-wifi text-primary me-1"></i>Тип мережі</div>
+                WiFi, 4G, 3G, 2G або «Офлайн». Впливає на надійність відправки координат.
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body small bg-light">
+                <div class="fw-bold mb-1"><i class="bi bi-geo-alt text-danger me-1"></i>Точність GPS</div>
+                Відображається у метрах. <span style="color:#00e676;">Зелений</span> ≤10м, <span style="color:#ff9800;">оранжевий</span> ≤30м, <span style="color:#f44336;">червоний</span> >30м.
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body small bg-light">
+                <div class="fw-bold mb-1"><i class="bi bi-gear-fill text-secondary me-1"></i>Кнопка налаштувань</div>
+                Натисніть на іконку шестерні внизу екрану для входу в налаштування (потрібен PIN).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. НОМЕР АВТО -->
+      <section id="car-number" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#e53935;"><i class="bi bi-car-front-fill"></i></div>
+          <h2>5. Номер авто</h2>
+        </div>
+        <p>Поле <strong>🚗 НОМЕР АВТО</strong> — ідентифікатор транспортного засобу, який надсилається з кожною точкою на сервер.</p>
+
+        <h4 class="fw-bold mt-4">Введення номера</h4>
+        <ul class="steps-list">
+          <li>Натисніть на поле номера — відкриється клавіатура.</li>
+          <li>Введіть номерний знак авто. Додаток автоматично переводить у <strong>великі літери</strong>.</li>
+          <li>Рекомендований формат: <code class="key-badge">АА 1234 ВВ</code></li>
+        </ul>
+
+        <h4 class="fw-bold mt-4">Автодоповнення (підказки)</h4>
+        <div class="info-box">
+          <strong><i class="bi bi-lightbulb-fill me-2"></i>Як працює автодоповнення:</strong><br>
+          Кожен раз коли ви <strong>запускаєте трекінг</strong>, номер авто зберігається в список (до 10 останніх). При наступному введенні додаток підказує збережені номери.
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header fw-bold bg-dark text-white" style="font-size:.85rem;">Під час введення</div>
+              <div class="card-body small bg-light">
+                Почніть вводити символи — нижче з'явиться список номерів, що містять введений текст. Натисніть на потрібний — він підставиться автоматично.
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header fw-bold bg-dark text-white" style="font-size:.85rem;">При порожньому полі</div>
+              <div class="card-body small bg-light">
+                Натисніть на порожнє поле — з'явиться повний список усіх збережених номерів. Виберіть потрібний одним дотиком.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="warning-box">
+          <strong><i class="bi bi-info-circle me-2"></i>Важливо:</strong> Під час активного трекінгу поле номера авто <strong>заблоковане для редагування</strong>. Щоб змінити авто — спочатку зупиніть трекінг.
+        </div>
+
+        <div class="success-box">
+          <strong>Статистика кілометражу</strong> ведеться <strong>окремо для кожного номера авто</strong>. Якщо ви змінили номер — статистика автоматично перемикається на обраний автомобіль.
+        </div>
+      </section>
+
+      <!-- 6. ІНТЕРВАЛ -->
+      <section id="interval" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#f57c00;"><i class="bi bi-stopwatch-fill"></i></div>
+          <h2>6. Інтервал відправки</h2>
+        </div>
+        <p>Інтервал визначає як <strong>часто</strong> додаток надсилає GPS-координати на сервер.</p>
+
+        <div class="row g-2 mb-4">
+          <div class="col"><div class="card border-0 shadow-sm text-center p-3"><div class="fw-bold fs-5">5с</div><div class="small text-muted">Максимальна точність</div></div></div>
+          <div class="col"><div class="card border-0 shadow-sm text-center p-3"><div class="fw-bold fs-5">10с</div><div class="small text-muted">Висока точність</div></div></div>
+          <div class="col"><div class="card border-0 shadow-sm text-center p-3 border-primary"><div class="fw-bold fs-5 text-primary">30с</div><div class="small text-muted">Рекомендований</div></div></div>
+          <div class="col"><div class="card border-0 shadow-sm text-center p-3"><div class="fw-bold fs-5">1хв</div><div class="small text-muted">Економія трафіку</div></div></div>
+          <div class="col"><div class="card border-0 shadow-sm text-center p-3"><div class="fw-bold fs-5">5хв</div><div class="small text-muted">Мінімум трафіку</div></div></div>
+        </div>
+
+        <div class="info-box">
+          <strong><i class="bi bi-bar-chart-fill me-2"></i>Як обрати інтервал:</strong>
+          <ul class="mb-0 mt-1">
+            <li><strong>5–10 секунд</strong> — міська їзда, коли важлива точна траєкторія маршруту. Використовує більше трафіку та батареї.</li>
+            <li><strong>30 секунд</strong> — оптимальний баланс точності та споживання ресурсів. <strong>Рекомендується для більшості випадків.</strong></li>
+            <li><strong>1–5 хвилин</strong> — міжміські рейси, де важливі лише ключові точки. Максимальна економія.</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          Під час активного трекінгу змінити інтервал <strong>неможливо</strong>. Зупиніть трекінг, оберіть новий інтервал, запустіть знову.
+        </div>
+      </section>
+
+      <!-- 7. ТРЕКІНГ -->
+      <section id="tracking" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#00897b;"><i class="bi bi-broadcast"></i></div>
+          <h2>7. Запуск та зупинка трекінгу</h2>
+        </div>
+
+        <h4 class="fw-bold">Запуск трекінгу</h4>
+        <ul class="steps-list">
+          <li>Введіть <strong>номер авто</strong> у відповідне поле.</li>
+          <li>Оберіть <strong>інтервал</strong> відправки (рекомендується 30с).</li>
+          <li>Натисніть велику кнопку <span class="ui-btn btn-cyan">▶ ПОЧАТИ ТРЕКІНГ</span>.</li>
+          <li>Надайте додатку дозволи на <strong>GPS</strong> (обов'язково) та <strong>фоновий GPS</strong> (рекомендується).</li>
+          <li>Трекінг розпочато — кнопка зміниться на <span class="ui-btn btn-red">⏹ ЗУПИНИТИ</span>.</li>
+        </ul>
+
+        <div class="info-box">
+          <strong><i class="bi bi-shield-check me-2"></i>Дозвіл на фоновий GPS:</strong><br>
+          Для надійної роботи коли екран вимкнено — оберіть <strong>"Дозволити весь час"</strong> у налаштуваннях дозволів GPS. Без цього трекінг може зупинятись при вимкненні екрану.
+        </div>
+
+        <h4 class="fw-bold mt-4">Під час трекінгу</h4>
+        <p>Коли трекінг активний — відображається розширена статистика:</p>
+        <div class="screen-mockup">
+          <div class="row g-2 text-center">
+            <div class="col-3">
+              <div class="stat-card">
+                <div class="num">42</div>
+                <div class="lbl">Відправлено</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="stat-card">
+                <div class="num" style="color:#ff5252;">0</div>
+                <div class="lbl">Помилок</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="stat-card">
+                <div class="num" style="font-size:1rem;">00:21:30</div>
+                <div class="lbl">Час роботи</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="stat-card">
+                <div class="num">12.4</div>
+                <div class="lbl">км поїздки</div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-2 text-center mt-2">
+            <div class="col-6">
+              <div class="stat-card">
+                <div class="num" style="color:#ff6b35;">87</div>
+                <div class="lbl">макс км/год</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-card">
+                <div class="num" style="color:#4fc3f7;">54</div>
+                <div class="lbl">сер км/год</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="fw-bold mt-4">Зупинка трекінгу</h4>
+        <ul class="steps-list">
+          <li>Натисніть кнопку <span class="ui-btn btn-red">⏹ ЗУПИНИТИ</span>.</li>
+          <li>Трекінг зупиниться, статистика поїздки скинеться до нуля.</li>
+          <li>Кілометраж поїздки додається до загальної статистики авто.</li>
+        </ul>
+
+        <div class="warning-box">
+          <strong><i class="bi bi-phone me-2"></i>Не закривайте додаток під час трекінгу!</strong><br>
+          Додаток утримує екран активним автоматично. Можна заблокувати екран — трекінг продовжиться у фоні (якщо надано дозвіл на фоновий GPS).
+        </div>
+      </section>
+
+      <!-- 8. СТАТИСТИКА ПОЇЗДКИ -->
+      <section id="trip-stats" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#1565c0;"><i class="bi bi-speedometer2"></i></div>
+          <h2>8. Статистика поїздки</h2>
+        </div>
+        <p>Статистика поїздки відображається <strong>лише під час активного трекінгу</strong> та скидається при кожному новому запуску.</p>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-info">
+              <div class="card-body">
+                <h6 class="fw-bold">🛣 Кілометри поїздки</h6>
+                <p class="small text-muted mb-0">Відстань пройдена з моменту натискання «Старт». Рахується між послідовними успішно надісланими точками за формулою Гаверсинуса. Враховує кривизну Землі.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4" style="border-color:#ff6b35 !important;">
+              <div class="card-body">
+                <h6 class="fw-bold" style="color:#ff6b35;">⚡ Макс. швидкість</h6>
+                <p class="small text-muted mb-0">Найвища швидкість зафіксована GPS за всю поїздку. Відображається в км/год. Ігнорує аномальні стрибки GPS (захист від «телепортації»).</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-primary">
+              <div class="card-body">
+                <h6 class="fw-bold text-primary">〰 Середня швидкість</h6>
+                <p class="small text-muted mb-0">Середнє значення швидкості по всіх точках де рух був зафіксований (швидкість > 0). Дозволяє оцінити загальний темп поїздки.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
+              <div class="card-body">
+                <h6 class="fw-bold text-success">🕐 Час роботи</h6>
+                <p class="small text-muted mb-0">Загальний час з моменту запуску трекінгу. Включає зупинки та стоянки. Формат: ГГ:ХХ:СС.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box mt-4">
+          <strong><i class="bi bi-info-circle me-2"></i>Як рахується кілометраж поїздки:</strong><br>
+          Кілометраж додається лише <strong>після успішної відправки</strong> точки на сервер. Якщо точка потрапила в офлайн-чергу — вона не зараховується до кілометражу поїздки (але зараховується до загального кілометражу авто коли інтернет з'явиться).
+        </div>
+      </section>
+
+      <!-- 9. КАРТА -->
+      <section id="map" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#2e7d32;"><i class="bi bi-map-fill"></i></div>
+          <h2>9. Карта маршруту</h2>
+        </div>
+        <p>Вбудована інтерактивна карта (<strong>Leaflet + OpenStreetMap</strong>) відображає поточне місцезнаходження та маршрут поїздки в реальному часі.</p>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-circle-fill text-success me-2" style="font-size:.7rem;"></i>Поточна позиція</h6>
+                <p class="small text-muted mb-0">Пульсуюча зелена точка показує ваше поточне місцезнаходження. Оновлюється з кожною новою GPS-точкою.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-activity text-primary me-2"></i>Маршрут</h6>
+                <p class="small text-muted mb-0">Синя лінія — пройдений маршрут поточної поїздки. Скидається при натисканні «Старт».</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="fw-bold">Управління картою</h4>
+        <ul>
+          <li><strong>Згорнути/розгорнути</strong> — натисніть на заголовок «🗺 КАРТА МАРШРУТУ» — карта ховається для економії місця на екрані.</li>
+          <li><strong>Збільшення/зменшення</strong> — стандартні жести двома пальцями (pinch-to-zoom).</li>
+          <li><strong>Переміщення</strong> — перетягування одним пальцем.</li>
+        </ul>
+
+        <div class="info-box">
+          <strong><i class="bi bi-wifi-off me-2"></i>Карта без інтернету:</strong><br>
+          Карта потребує підключення до інтернету для завантаження тайлів. Без інтернету — тайли не завантажаться, але GPS-точка та маршрут відображатимуться поверх сірого фону.
+        </div>
+
+        <h4 class="fw-bold mt-4">Поточні координати</h4>
+        <p>Над картою відображається поточна GPS-інформація:</p>
+        <ul>
+          <li><strong>LAT / LNG</strong> — широта і довгота з точністю 6 знаків</li>
+          <li><strong>КМ/ГОД</strong> — поточна швидкість (відображається лише при русі)</li>
+          <li><strong>ТОЧНІСТЬ</strong> — точність GPS у метрах (з індикатором кольором)</li>
+        </ul>
+      </section>
+
+      <!-- 10. КІЛОМЕТРАЖ -->
+      <section id="mileage" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#4527a0;"><i class="bi bi-bar-chart-fill"></i></div>
+          <h2>10. Кілометраж по автомобілю</h2>
+        </div>
+        <p>Статистика кілометражу ведеться <strong>окремо для кожного номера авто</strong>. При зміні авто — статистика перемикається автоматично.</p>
+
+        <div class="screen-mockup">
+          <div class="row text-center">
+            <div class="col-4">
+              <div style="color:#2a5a6a;font-size:10px;font-weight:700;letter-spacing:1px;">СЬОГОДНІ</div>
+              <div style="color:#00e5ff;font-size:22px;font-weight:800;">24.3 <span style="font-size:14px;">км</span></div>
+            </div>
+            <div class="col-4" style="border-left:1px solid #1e3a4a;border-right:1px solid #1e3a4a;">
+              <div style="color:#2a5a6a;font-size:10px;font-weight:700;letter-spacing:1px;">ТИЖДЕНЬ</div>
+              <div style="color:#00e5ff;font-size:22px;font-weight:800;">187.6 <span style="font-size:14px;">км</span></div>
+            </div>
+            <div class="col-4">
+              <div style="color:#2a5a6a;font-size:10px;font-weight:700;letter-spacing:1px;">МІСЯЦЬ</div>
+              <div style="color:#00e5ff;font-size:22px;font-weight:800;">512.1 <span style="font-size:14px;">км</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-2">
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body text-center">
+                <div class="fw-bold text-primary">Сьогодні</div>
+                <p class="small text-muted mb-0 mt-1">Кілометри поточної доби (від 00:00)</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body text-center">
+                <div class="fw-bold text-success">Тиждень</div>
+                <p class="small text-muted mb-0 mt-1">Сума останніх 7 днів включно з сьогодні</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body text-center">
+                <div class="fw-bold text-warning">Місяць</div>
+                <p class="small text-muted mb-0 mt-1">Сума останніх 31 дня</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box mt-4">
+          <strong><i class="bi bi-touch-app me-2"></i>Натисніть на картку кілометражу</strong> — відкриється детальний екран статистики з великими цифрами по кожному часовому проміжку.
+        </div>
+
+        <div class="warning-box">
+          <strong><i class="bi bi-exclamation-triangle me-2"></i>Важливо про точність:</strong><br>
+          Кілометраж рахується лише коли точність GPS <strong>≤30 метрів</strong>. При поганому сигналі (наприклад, у тунелі чи підземному паркінгу) — кілометраж не зараховується.
+        </div>
+      </section>
+
+      <!-- 11. НАЛАШТУВАННЯ -->
+      <section id="settings" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#455a64;"><i class="bi bi-gear-fill"></i></div>
+          <h2>11. Налаштування</h2>
+        </div>
+        <p>Доступ до налаштувань захищений <strong>PIN-кодом</strong>. Натисніть кнопку <i class="bi bi-gear-fill"></i> внизу головного екрану.</p>
+
+        <h4 class="fw-bold mt-4">🔗 URL Сервера</h4>
+        <p>Адреса, на яку надсилаються GPS-дані. Підтримуються параметри-замінники:</p>
+        <div class="dark-box">
+          <div class="row g-2">
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%LAT</code> — широта</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%LON</code> — довгота</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%SPD</code> — швидкість</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%ALT</code> — висота</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%ACC</code> — точність GPS</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%TIME</code> — час (ISO)</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%DEVICE</code> — номер авто</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%BAT</code> — батарея %</div>
+            <div class="col-6 col-md-4"><code style="color:#00e5ff;">%DIR</code> — напрямок °</div>
+          </div>
+        </div>
+
+        <ul class="steps-list mt-3">
+          <li>Очистіть поточний URL та введіть новий.</li>
+          <li>Натисніть <span class="ui-btn btn-green">ЗБЕРЕГТИ</span> — URL збережеться та застосується одразу.</li>
+        </ul>
+
+        <div class="warning-box">
+          <strong><i class="bi bi-bug me-2"></i>Якщо координати не надходять на сервер:</strong> перевірте правильність URL. Переконайтесь що сервер доступний і параметри правильно прописані.
+        </div>
+
+        <h4 class="fw-bold mt-4">🔑 Зміна PIN-коду</h4>
+        <ul class="steps-list">
+          <li>Натисніть кнопку <span class="ui-btn btn-dark-c">🔑 ЗМІНИТИ PIN</span> у налаштуваннях.</li>
+          <li>Введіть поточний PIN для підтвердження.</li>
+          <li>Введіть новий 4-значний PIN.</li>
+          <li>Повторіть новий PIN для підтвердження.</li>
+        </ul>
+
+        <div class="success-box">Новий PIN зберігається автоматично та діє негайно.</div>
+
+        <div class="danger-box">
+          <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Якщо забули PIN:</strong><br>
+          Відновлення PIN можливе лише через переустановку додатку. При цьому <strong>вся статистика та налаштування буде втрачена</strong>. Зберігайте PIN у надійному місці!
+        </div>
+      </section>
+
+      <!-- 12. PIN -->
+      <section id="pin" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#b71c1c;"><i class="bi bi-shield-lock-fill"></i></div>
+          <h2>12. PIN-код</h2>
+        </div>
+        <p>PIN-код захищає налаштування від випадкових або несанкціонованих змін. <strong>За замовчуванням: 1234.</strong></p>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header fw-bold bg-dark text-white" style="font-size:.85rem;">Введення PIN</div>
+              <div class="card-body small bg-light">
+                <ul class="mb-0">
+                  <li>Натисніть цифри на цифровій клавіатурі — заповнюється 4 поля</li>
+                  <li><strong>⌫</strong> — видалити останній символ</li>
+                  <li><strong>✓</strong> — підтвердити введений PIN</li>
+                  <li>При невірному PIN — показується помилка, поля очищаються</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header fw-bold bg-dark text-white" style="font-size:.85rem;">Зміна PIN (4 кроки)</div>
+              <div class="card-body small bg-light">
+                <ol class="mb-0">
+                  <li>Введіть <strong>поточний</strong> PIN</li>
+                  <li>Введіть <strong>новий</strong> PIN</li>
+                  <li>Введіть новий PIN <strong>ще раз</strong> для підтвердження</li>
+                  <li>PIN збережено ✓</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>PIN скидається до 1234 лише при повній переустановці додатку.</strong> При оновленні APK (встановлення поверх) — PIN зберігається.
+        </div>
+      </section>
+
+      <!-- 13. ОФЛАЙН -->
+      <section id="offline" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#37474f;"><i class="bi bi-wifi-off"></i></div>
+          <h2>13. Офлайн-режим</h2>
+        </div>
+        <p>Якщо під час трекінгу відсутній інтернет — GPS-точки <strong>автоматично зберігаються в чергу</strong> на пристрої та надсилаються щойно з'явиться з'єднання.</p>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-clock-history text-warning me-2"></i>Черга точок</h6>
+                <p class="small text-muted mb-0">Зберігається до <strong>500 точок</strong>. При переповненні — найстаріші точки видаляються автоматично.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-send-check text-success me-2"></i>Автоматична відправка</h6>
+                <p class="small text-muted mb-0">При появі інтернету — всі накопичені точки надсилаються на сервер по черзі автоматично.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong><i class="bi bi-info-circle me-2"></i>Лічильник черги</strong> відображається у заголовку додатку: <code class="key-badge">📦 3</code> — означає що 3 точки очікують відправки.
+        </div>
+
+        <div class="warning-box">
+          <strong><i class="bi bi-exclamation-triangle me-2"></i>Зверніть увагу:</strong><br>
+          Точки з офлайн-черги <strong>не додаються до кілометражу поїздки</strong> в реальному часі, але <strong>додаються до загального кілометражу авто</strong> після успішної відправки.
+        </div>
+
+        <h4 class="fw-bold mt-4">Індикатор мережі</h4>
+        <p>У верхньому рядку головного екрану:</p>
+        <ul>
+          <li><span class="badge bg-success">WiFi</span> / <span class="badge bg-primary">4G</span> / <span class="badge bg-secondary">3G</span> — є інтернет, дані надсилаються в реальному часі</li>
+          <li><span class="badge bg-danger">Офлайн</span> — немає інтернету, точки йдуть у чергу</li>
+        </ul>
+      </section>
+
+      <!-- 14. NOTIFICATIONS -->
+      <section id="notifications" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#d32f2f;"><i class="bi bi-bell"></i></div>
+          <h2>14. Push-сповіщення (Сторож трекінгу)</h2>
+        </div>
+        <p>Додаток автоматично <strong>моніторить активність трекінгу</strong> і відправляє push-сповіщення якщо трекінг перестав надсилати дані. Це допомагає виявити проблеми на ранній стадії.</p>
+
+        <h4 class="fw-bold mt-4">Як це працює</h4>
+        <p>При запуску трекінгу в системі планується <strong>сповіщення-сторож</strong>:</p>
+        <ul>
+          <li>📍 <strong>Перевіряється кожні</strong> 3x тривалість інтервалу (але не менше 60 секунд)</li>
+          <li>🔄 <strong>Автоматично переносить</strong> при кожній успішній отримці GPS-точки</li>
+          <li>✅ <strong>Скасовується</strong> коли ви натиснете "Зупинити"</li>
+          <li>⚠️ <strong>Спрацьовує</strong> якщо додаток упав, був убитий ОС, або GPS-дозволи скасовані</li>
+        </ul>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-bell-fill text-danger me-2"></i>Інтервал контролю</h6>
+                <table class="table table-sm mb-0">
+                  <tr>
+                    <td style="color:#666;">5 сек</td>
+                    <td class="text-end"><span class="badge bg-secondary">60 сек</span></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">30 сек</td>
+                    <td class="text-end"><span class="badge bg-secondary">90 сек</span></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">1 хв</td>
+                    <td class="text-end"><span class="badge bg-secondary">3 хв</span></td>
+                  </tr>
+                  <tr>
+                    <td style="color:#666;">5 хв</td>
+                    <td class="text-end"><span class="badge bg-secondary">15 хв</span></td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Що це означає</h6>
+                <p class="small text-muted mb-0">Якщо вам прийшло сповіщення <code class="key-badge">⚠ GPS Tracker зупинено</code> — відкрийте додаток та перевірте:</p>
+                <ul class="small mt-2 mb-0">
+                  <li>Чи активний трекінг</li>
+                  <li>Чи є інтернет</li>
+                  <li>Дозволи GPS все ще активні</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong><i class="bi bi-lightbulb me-2"></i>Порада:</strong> Сповіщення спрацьовує тільки якщо щось не так. Це <strong>мертвий сторож</strong> — якщо трекінг працює нормально, ви його не почуєте.
+        </div>
+
+        <h4 class="fw-bold mt-4">Поширені сценарії</h4>
+        <div class="accordion" id="notifAccordion">
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#notif1">
+                Я отримав сповіщення — що робити?
+              </button>
+            </h2>
+            <div id="notif1" class="accordion-collapse collapse show" data-bs-parent="#notifAccordion">
+              <div class="accordion-body small">
+                <ol>
+                  <li>Відкрийте додаток та перевірте статус трекінгу (кнопка «Запустити» чи «Зупинити»).</li>
+                  <li>Якщо трекінг активний — перевірте статус мережі (WiFi/4G/Офлайн) у верхньому рядку.</li>
+                  <li>Перевірте логи в нижній частині екрану — там будуть подробиці про помилки.</li>
+                  <li>Якщо помилки продовжуються — перезавантажте додаток.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#notif2">
+                Чому я не отримав сповіщення хоча трекінг упав?
+              </button>
+            </h2>
+            <div id="notif2" class="accordion-collapse collapse" data-bs-parent="#notifAccordion">
+              <div class="accordion-body small">
+                <p>Можливі причини:</p>
+                <ul>
+                  <li>У системних налаштуваннях вимкнені push-сповіщення для додатку.</li>
+                  <li>Ви перебуваєте в режимі «Без тривог» (DND / Do Not Disturb).</li>
+                  <li>Батарея була повністю розряджена раніше, ніж спрацювала система.</li>
+                  <li>Трекінг було зупинено вручну (тоді сповіщення навмисне не відправляється).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#notif3">
+                Як дозволити сповіщення для додатку?
+              </button>
+            </h2>
+            <div id="notif3" class="accordion-collapse collapse" data-bs-parent="#notifAccordion">
+              <div class="accordion-body small">
+                <p><strong>На Android 13+:</strong></p>
+                <ol>
+                  <li>Відкрийте <strong>Налаштування → Додатки → GPS Tracker</strong></li>
+                  <li>Перейдіть до <strong>Дозволи → Сповіщення</strong></li>
+                  <li>Включіть <strong>«Дозволити»</strong></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15. TROUBLESHOOT -->
+      <section id="troubleshoot" class="content-section">
+        <div class="section-title">
+          <div class="icon-square" style="background:#e65100;"><i class="bi bi-tools"></i></div>
+          <h2>15. Вирішення типових проблем</h2>
+        </div>
+
+        <div class="accordion" id="faqAccordion">
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                GPS не визначається або точність низька
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small">
+                <ul>
+                  <li>Вийдіть на відкрите місце — будівлі та дахи блокують GPS.</li>
+                  <li>Переконайтесь що в налаштуваннях Android увімкнено <strong>GPS (висока точність)</strong>.</li>
+                  <li>Зачекайте 1–2 хвилини після першого запуску — GPS потребує «холодного старту».</li>
+                  <li>Перевірте що додатку надано дозвіл на GPS («Дозволити весь час»).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                Дані не надходять на сервер (зростає лічильник помилок)
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small">
+                <ul>
+                  <li>Перевірте правильність URL у налаштуваннях.</li>
+                  <li>Переконайтесь що сервер доступний (відкрийте URL у браузері).</li>
+                  <li>Перевірте підключення до інтернету — можливо ви в офлайн-режимі.</li>
+                  <li>Точки при помилках автоматично зберігаються в чергу і надійдуть пізніше.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                Трекінг зупиняється при вимкненні екрану
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small">
+                <ul>
+                  <li>Надайте дозвіл на фоновий GPS: <strong>Налаштування → Додатки → GPS Tracker → Дозволи → Місцезнаходження → "Дозволити весь час"</strong>.</li>
+                  <li>Вимкніть оптимізацію батареї для додатку: <strong>Налаштування → Акумулятор → Оптимізація → GPS Tracker → "Не оптимізувати"</strong>.</li>
+                  <li>На деяких виробниках (Xiaomi, Huawei, Samsung) потрібно додатково дозволити автозапуск у фірмових налаштуваннях.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                Кілометраж не рахується або рахується неправильно
+              </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small">
+                <ul>
+                  <li>Кілометраж рахується лише при точності GPS <strong>≤30 метрів</strong>. Перевірте індикатор точності під час руху.</li>
+                  <li>Переконайтесь що введено правильний номер авто — статистика прив'язана до номера.</li>
+                  <li>Кілометраж рахується лише після <strong>успішної відправки</strong> точки. Якщо є помилки відправки — перевірте URL.</li>
+                  <li>Захист від телепортації: якщо GPS стрибає більш ніж на 250 км/год — точка ігнорується.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                Забув PIN-код
+              </button>
+            </h2>
+            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small">
+                <p><strong>Зверніться до адміністратора</strong> для скидання PIN.</p>
+                <p class="mb-0">Самостійно відновити PIN можна лише через <strong>повну переустановку</strong> додатку (видалення + встановлення заново). При цьому вся статистика та налаштування будуть втрачені.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item border-0 shadow-sm mb-3 rounded-3 overflow-hidden">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                Карта не відображається
+              </button>
+            </h2>
+            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body small">
+                <ul>
+                  <li>Карта потребує <strong>підключення до інтернету</strong> для завантаження тайлів (OpenStreetMap).</li>
+                  <li>Перевірте що карта не згорнута — натисніть на заголовок «🗺 КАРТА МАРШРУТУ».</li>
+                  <li>Якщо карта показує сірий екран — це нормально при відсутності інтернету. GPS-позиція та маршрут збережуться.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="success-box mt-4">
+          <strong><i class="bi bi-headset me-2"></i>Потрібна допомога?</strong><br>
+          Зверніться до адміністратора системи або технічного спеціаліста, який надав вам цей додаток.
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="lightbox">
+  <span class="lightbox-close" onclick="closeZoom()">&times;</span>
+  <img id="lightbox-img" src="">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('searchInput').addEventListener('keyup', function() {
+    const f = this.value.toLowerCase();
+    document.querySelectorAll('.content-section').forEach(s => {
+      s.style.display = s.innerText.toLowerCase().includes(f) ? '' : 'none';
+    });
+  });
+  function openZoom(card) {
+    document.getElementById('lightbox-img').src = card.querySelector('img').src;
+    const lb = document.getElementById('lightbox');
+    lb.style.display = 'flex';
+    setTimeout(() => lb.classList.add('show'), 10);
+  }
+  function closeZoom() {
+    const lb = document.getElementById('lightbox');
+    lb.classList.remove('show');
+    setTimeout(() => lb.style.display = 'none', 300);
+  }
+  document.getElementById('lightbox').onclick = e => {
+    if (e.target !== document.getElementById('lightbox-img')) closeZoom();
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  function toggleMenu() {
+    document.getElementById('sidebar').classList.toggle('active');
+    document.getElementById('mobile-overlay').classList.toggle('active');
+  }
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.addEventListener('click', () => { if (window.innerWidth < 992) toggleMenu(); });
+  });
+</script>
+</body>
+</html>
