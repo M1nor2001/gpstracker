@@ -219,11 +219,7 @@ TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
   const loc = data.locations[0];
   if ((loc.coords.accuracy ?? 999) > 30) return;
   const battery = await Battery.getBatteryLevelAsync().then(l => Math.round(l * 100)).catch(() => null);
-  const result = await sendWithRetry(buildUrl(url, deviceId, loc, battery));
-  if (result.ok) {
-    const intervalMs = parseInt(await AsyncStorage.getItem('tracker_interval') || '10000');
-    await scheduleWatchdog(intervalMs);
-  }
+  await sendWithRetry(buildUrl(url, deviceId, loc, battery));
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────
