@@ -512,7 +512,6 @@ export default function App() {
     setStartTs(Date.now());
     setTracking(true);
     await activateKeepAwakeAsync();
-    scheduleWatchdog(selectedInterval.value);
     addLog('▶ Трекінг запущено', true);
 
     if (webViewRef.current) {
