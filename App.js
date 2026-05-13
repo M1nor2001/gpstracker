@@ -215,25 +215,8 @@ TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
   if (!url) return;
   const loc = data.locations[0];
   if ((loc.coords.accuracy ?? 999) > 30) return;
-  
-  // ─ Дистанцю фільтр у фоновому режимі ─
-  const lastLocJson = await AsyncStorage.getItem('tracker_last_bg_location');
-  const lastLoc = lastLocJson ? JSON.parse(lastLocJson) : null;
-  const speedKmh = (loc.coords.speed ?? 0) * 3.6;
-  
-  if (lastLoc && speedKmh >= PARK_SPEED) {
-    const d = distanceMeters(lastLoc.coords, loc.coords);
-    if (d < 25) return; // ← пропускаємо якщо менше 25м
-  } else if (speedKmh < PARK_SPEED) {
-    return; // ← пропускаємо стоянку
-  }
-  
   const battery = await Battery.getBatteryLevelAsync().then(l => Math.round(l * 100)).catch(() => null);
-  const finalUrl = buildUrl(url, deviceId, loc, battery);
-  await sendWithRetry(finalUrl);
-  
-  // ─ Зберігаємо позицію для наступної перевірки дистанції ─
-  await AsyncStorage.setItem('tracker_last_bg_location', JSON.stringify({ coords: loc.coords, timestamp: loc.timestamp }));
+  await sendWithRetry(buildUrl(url, deviceId, loc, battery));
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -551,7 +534,7 @@ export default function App() {
         await Location.startLocationUpdatesAsync(LOCATION_TASK, {
           accuracy:         Location.Accuracy.BestForNavigation,
           timeInterval:     selectedInterval.value,
-          distanceInterval: 25,
+          distanceInterval: 0,
           activityType:     Location.ActivityType.AutomotiveNavigation,
           foregroundService: {
             notificationTitle: 'GPS Tracker',
