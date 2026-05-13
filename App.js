@@ -29,9 +29,6 @@ const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxqJrD-9OOfhfLKMCzV
 const INTERVALS = [
   { label: '5с', value: 5000 },
   { label: '10с', value: 10000 },
-  { label: '30с', value: 30000 },
-  { label: '1хв', value: 60000 },
-  { label: '5хв', value: 300000 },
 ];
 const PARK_SPEED = 3;   // km/h — нижче цього вважається стоянка
 const MAX_SPEED  = 250; // km/h — вище цього між точками = телепорт
@@ -218,8 +215,25 @@ TaskManager.defineTask(LOCATION_TASK, async ({ data, error }) => {
   if (!url) return;
   const loc = data.locations[0];
   if ((loc.coords.accuracy ?? 999) > 30) return;
+  
+  // ─ Дистанцю фільтр у фоновому режимі ─
+  const lastLocJson = await AsyncStorage.getItem('tracker_last_bg_location');
+  const lastLoc = lastLocJson ? JSON.parse(lastLocJson) : null;
+  const speedKmh = (loc.coords.speed ?? 0) * 3.6;
+  
+  if (lastLoc && speedKmh >= PARK_SPEED) {
+    const d = distanceMeters(lastLoc.coords, loc.coords);
+    if (d < 25) return; // ← пропускаємо якщо менше 25м
+  } else if (speedKmh < PARK_SPEED) {
+    return; // ← пропускаємо стоянку
+  }
+  
   const battery = await Battery.getBatteryLevelAsync().then(l => Math.round(l * 100)).catch(() => null);
-  await sendWithRetry(buildUrl(url, deviceId, loc, battery));
+  const finalUrl = buildUrl(url, deviceId, loc, battery);
+  await sendWithRetry(finalUrl);
+  
+  // ─ Зберігаємо позицію для наступної перевірки дистанції ─
+  await AsyncStorage.setItem('tracker_last_bg_location', JSON.stringify({ coords: loc.coords, timestamp: loc.timestamp }));
 });
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -255,17 +269,13 @@ export default function App() {
   const [url, setUrl]                     = useState(DEFAULT_URL);
   const [deviceId, setDeviceId]           = useState('');
   const [savedCars, setSavedCars]         = useState([]);
-  const [suggestions, setSuggestions]     = useState([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [selectedInterval, setSelectedInterval] = useState(INTERVALS[1]);
+  const [selectedInterval, setSelectedInterval] = useState(INTERVALS[0]);
 
   const [tracking, setTracking]           = useState(false);
   const [battery, setBattery]             = useState(null);
   const [netType, setNetType]             = useState(null);
   const [isOnline, setIsOnline]           = useState(true);
   const [currentLocation, setCurrentLocation] = useState(null);
-  const [sentCount, setSentCount]         = useState(0);
-  const [errorCount, setErrorCount]       = useState(0);
   const [queueCount, setQueueCount]       = useState(0);
   const [startTs, setStartTs]             = useState(null);
   const [uptime, setUptime]               = useState('00:00:00');
@@ -451,6 +461,9 @@ export default function App() {
       }
 
       lastSentLocRef.current = loc;
+      
+      // Зберігаємо для фонового таску
+      await AsyncStorage.setItem('tracker_last_bg_location', JSON.stringify({ coords: loc.coords, timestamp: loc.timestamp }));
 
       // Update mini-map
       if (webViewRef.current) {
@@ -463,17 +476,11 @@ export default function App() {
         setQueueCount(qc);
         addLog(`В черзі (${qc}) — немає мережі`, false);
       } else if (result.ok) {
-        sentRef.current++;
-        setSentCount(sentRef.current);
         addLog(`✓ ${deviceId} → ${result.status}`, true);
       } else {
-        errRef.current++;
-        setErrorCount(errRef.current);
         addLog(`Помилка → ${result.status}`, false);
       }
     } catch (e) {
-      errRef.current++;
-      setErrorCount(errRef.current);
       addLog(`GPS: ${e.message}`, false);
     } finally {
       isSendingRef.current = false;
@@ -508,7 +515,7 @@ export default function App() {
 
     sentRef.current = 0; errRef.current = 0; tripKmRef.current = 0;
     maxSpeedRef.current = 0; speedSumRef.current = 0; speedCountRef.current = 0;
-    setSentCount(0); setErrorCount(0); setTripKm(0); setMaxSpeed(0); setAvgSpeed(0);
+    setTripKm(0); setMaxSpeed(0); setAvgSpeed(0);
     setStartTs(Date.now());
     setTracking(true);
     await activateKeepAwakeAsync();
@@ -544,7 +551,7 @@ export default function App() {
         await Location.startLocationUpdatesAsync(LOCATION_TASK, {
           accuracy:         Location.Accuracy.BestForNavigation,
           timeInterval:     selectedInterval.value,
-          distanceInterval: 0,
+          distanceInterval: 25,
           activityType:     Location.ActivityType.AutomotiveNavigation,
           foregroundService: {
             notificationTitle: 'GPS Tracker',
@@ -752,42 +759,13 @@ export default function App() {
           <TextInput
             style={s.carInput}
             value={deviceId}
-            onChangeText={text => {
-              setDeviceId(text);
-              const filtered = savedCars.filter(c =>
-                c.toLowerCase().includes(text.toLowerCase()) && c !== text
-              );
-              setSuggestions(filtered);
-              setShowSuggestions(filtered.length > 0 && text.length > 0);
-            }}
-            onFocus={() => {
-              if (savedCars.length > 0 && deviceId.length === 0) {
-                setSuggestions(savedCars);
-                setShowSuggestions(true);
-              }
-            }}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+            onChangeText={setDeviceId}
             placeholder="AA 1234 BB"
             placeholderTextColor="#1a2a3a"
             autoCapitalize="characters"
             editable={!tracking}
           />
-          {showSuggestions && (
-            <View style={s.suggestionsBox}>
-              {suggestions.map((item, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  style={[s.suggestionItem, idx < suggestions.length - 1 && s.suggestionBorder]}
-                  onPress={() => {
-                    setDeviceId(item);
-                    setShowSuggestions(false);
-                  }}
-                >
-                  <Text style={s.suggestionText}>{item}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
+
         </View>
 
         {/* Interval */}
@@ -833,14 +811,6 @@ export default function App() {
           <>
             <View style={s.statsRow}>
               <View style={s.statBox}>
-                <Text style={s.statNum}>{sentCount}</Text>
-                <Text style={s.statLabel}>Відправлено</Text>
-              </View>
-              <View style={[s.statBox, errorCount > 0 && s.statBoxErr]}>
-                <Text style={[s.statNum, errorCount > 0 && { color: '#ff5252' }]}>{errorCount}</Text>
-                <Text style={s.statLabel}>Помилок</Text>
-              </View>
-              <View style={s.statBox}>
                 <Text style={[s.statNum, { fontSize: 15 }]}>{uptime}</Text>
                 <Text style={s.statLabel}>Час роботи</Text>
               </View>
@@ -848,8 +818,6 @@ export default function App() {
                 <Text style={[s.statNum, { fontSize: 18 }]}>{tripKm.toFixed(1)}</Text>
                 <Text style={s.statLabel}>км поїздки</Text>
               </View>
-            </View>
-            <View style={s.statsRow}>
               <View style={s.statBox}>
                 <Text style={[s.statNum, { color: '#ff6b35' }]}>{maxSpeed}</Text>
                 <Text style={s.statLabel}>макс км/год</Text>
